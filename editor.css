@@ -1,0 +1,121 @@
+:root { --ui: #1e2227; --ui2: #262b31; --ui3: #2f353c; --line: #3a4149; --tx: #e8eaed; --mut: #9aa3ad; --acc: #2fb39a; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--ui); color: var(--tx); font: 14px/1.4 'Outfit', 'Segoe UI', sans-serif; overflow: hidden; }
+button { font: inherit; color: var(--tx); background: var(--ui3); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+button:hover { border-color: var(--acc); }
+button.primary { background: var(--acc); border-color: var(--acc); color: #06231d; font-weight: 600; }
+button.ghost { background: transparent; }
+button.danger:hover { border-color: #e5534b; color: #ff8a84; }
+button.sm { padding: 4px 9px; font-size: 12.5px; }
+
+header { height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; background: var(--ui2); border-bottom: 1px solid var(--line); }
+.brandmark { font-weight: 700; font-size: 17px; letter-spacing: .02em; }
+.brandmark::before { content: '◆ '; color: var(--acc); }
+.tools { display: flex; gap: 8px; align-items: center; overflow-x: auto; }
+.tools button { white-space: nowrap; flex: none; }
+header { gap: 16px; }
+.brandmark { white-space: nowrap; }
+.sep { width: 1px; height: 26px; background: var(--line); margin: 0 4px; }
+
+main { display: grid; grid-template-columns: 270px 1fr 390px; height: calc(100% - 56px); }
+aside { background: var(--ui2); overflow-y: auto; }
+#side { border-right: 1px solid var(--line); padding: 12px 10px 30px; }
+#form { border-left: 1px solid var(--line); padding: 14px 16px 60px; }
+
+/* kenar çubuğu */
+.grp { margin-bottom: 14px; }
+.grp-h { display: flex; align-items: center; gap: 8px; padding: 8px 8px; border-radius: 8px; cursor: pointer; font-weight: 700; }
+.grp-h .dot { width: 14px; height: 14px; border-radius: 4px; flex: none; }
+.grp-h .add { margin-left: auto; }
+.item { padding: 7px 10px 7px 30px; border-radius: 8px; cursor: pointer; color: var(--mut); }
+.item:hover, .grp-h:hover { background: var(--ui3); color: var(--tx); }
+.item.on, .grp-h.on { background: color-mix(in srgb, var(--acc) 22%, transparent); color: var(--tx); }
+.side-foot { display: grid; gap: 8px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+
+/* önizleme */
+#stage-wrap { position: relative; overflow: hidden; background: repeating-conic-gradient(#23272d 0 25%, #1f2328 0 50%) 0 0 / 24px 24px; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1440px; transform-origin: center center; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+#status { position: absolute; left: 12px; bottom: 10px; color: var(--mut); font-size: 12.5px; }
+
+/* form */
+#form h2 { font-size: 17px; margin: 0 0 4px; }
+#form .hint { color: var(--mut); font-size: 12.5px; margin: 0 0 12px; }
+.sec { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 14px; }
+.sec > h3 { font-size: 12px; letter-spacing: .12em; color: var(--acc); margin: 0 0 10px; text-transform: uppercase; }
+label.f { display: block; margin-bottom: 10px; }
+label.f > span { display: block; color: var(--mut); font-size: 12.5px; margin-bottom: 4px; }
+input[type=text], input[type=number], textarea, select { width: 100%; font: inherit; color: var(--tx); background: var(--ui); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; }
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--acc); }
+textarea { resize: vertical; min-height: 38px; }
+.row { display: flex; gap: 8px; align-items: center; }
+.row > * { flex: 1; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.chk { display: flex; gap: 8px; align-items: center; margin: 6px 0 10px; cursor: pointer; }
+.chk input { width: 16px; height: 16px; accent-color: var(--acc); }
+input[type=range] { width: 100%; accent-color: var(--acc); }
+.card { background: var(--ui); border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+.card .t { font-weight: 600; margin-bottom: 8px; }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 8px; }
+.seg button { flex: 1; border: 0; border-radius: 0; background: transparent; }
+.seg button.on { background: var(--acc); color: #06231d; font-weight: 600; }
+.thumb { width: 100%; height: 110px; object-fit: cover; border-radius: 8px; margin-top: 8px; background: #000; }
+.logo-prev { height: 70px; display: grid; place-items: center; background: #fff; border-radius: 8px; margin-bottom: 8px; padding: 8px; }
+.logo-prev.dark { background: #333; }
+.logo-prev img { max-height: 54px; max-width: 100%; object-fit: contain; }
+.colors { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.colors label { display: flex; align-items: center; gap: 8px; background: var(--ui); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; font-size: 12.5px; color: var(--mut); cursor: pointer; }
+.colors input[type=color] { width: 30px; height: 26px; border: 0; padding: 0; background: none; cursor: pointer; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+code { background: var(--ui3); padding: 1px 5px; border-radius: 4px; }
+button:disabled { opacity: .4; cursor: default; border-color: var(--line); }
+
+/* seçim kutusu */
+#stage-wrap { touch-action: none; }
+#stage [data-el] { cursor: move; }
+#selbox { position: absolute; border: 2px solid var(--acc); box-shadow: 0 0 0 1px rgba(0,0,0,.4); pointer-events: none; z-index: 5; }
+#selbox .lbl { position: absolute; left: -2px; top: -24px; background: var(--acc); color: #06231d; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px 6px 6px 0; white-space: nowrap; }
+#selbox .hd { position: absolute; width: 16px; height: 16px; background: #fff; border: 2px solid var(--acc); pointer-events: auto; touch-action: none; }
+#selbox .h-scale { right: -9px; bottom: -9px; cursor: nwse-resize; border-radius: 3px; }
+#selbox .h-rot { left: calc(50% - 8px); top: -40px; border-radius: 50%; cursor: grab; }
+#selbox .h-rot::after { content: ''; position: absolute; left: 5px; top: 14px; width: 2px; height: 14px; background: var(--acc); }
+
+/* seçili öğe kartı ve katmanlar */
+.selcard { border-color: var(--acc); }
+.selcard .t { display: flex; align-items: center; }
+.sub-h { font-size: 12px; color: var(--acc); letter-spacing: .08em; text-transform: uppercase; margin: 10px 0 8px; }
+.layers { display: grid; gap: 2px; margin-bottom: 4px; }
+.layer { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 7px; cursor: pointer; color: var(--mut); }
+.layer:hover { background: var(--ui3); color: var(--tx); }
+.layer.on { background: color-mix(in srgb, var(--acc) 22%, transparent); color: var(--tx); }
+.layer.off span { text-decoration: line-through; opacity: .6; }
+.layer small { margin-left: auto; font-size: 11px; color: var(--acc); }
+.layer .eye { padding: 0 6px; border: 0; background: transparent; color: var(--acc); font-size: 13px; }
+.swatches { gap: 4px; }
+.swatches > * { flex: none; }
+.swatches input[type=color] { width: 34px; height: 30px; border: 0; padding: 0; background: none; }
+.sw { width: 24px; height: 24px; padding: 0; border-radius: 6px; border: 1px solid var(--line); }
+
+/* alt sekmeler (yalnızca dar ekranda) */
+#mtabs { display: none; }
+
+@media (max-width: 900px) {
+  html, body { overflow: hidden; }
+  body { display: flex; flex-direction: column; height: 100dvh; }
+  header { height: auto; flex-wrap: wrap; gap: 6px; padding: 8px 10px; padding-top: max(8px, env(safe-area-inset-top)); }
+  .brandmark { font-size: 15px; }
+  .tools { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 2px; }
+  .tools button { white-space: nowrap; flex: none; padding: 6px 10px; }
+  .sep { display: none; }
+  main { display: block; flex: 1; height: auto; min-height: 0; position: relative; }
+  #side, #stage-wrap, #form { position: absolute; inset: 0; display: none; }
+  body.tab-side #side, body.tab-stage #stage-wrap, body.tab-form #form { display: block; }
+  #side, #form { border: 0; }
+  #mtabs { display: flex; background: var(--ui2); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+  #mtabs button { flex: 1; border: 0; border-radius: 0; background: transparent; padding: 13px 0; color: var(--mut); font-weight: 600; }
+  #mtabs button.on { color: var(--acc); box-shadow: inset 0 3px 0 var(--acc); }
+  #selbox .hd { width: 24px; height: 24px; }
+  #selbox .h-scale { right: -13px; bottom: -13px; }
+  #selbox .h-rot { left: calc(50% - 12px); top: -46px; }
+  #selbox .h-rot::after { left: 9px; top: 22px; }
+  input[type=text], textarea, select { font-size: 16px; }
+}

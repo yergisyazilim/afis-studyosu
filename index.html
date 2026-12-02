@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><title>Tur Afiş Stüdyosu</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e2227">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Afiş Stüdyosu">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="poster.css"><link rel="stylesheet" href="editor.css">
+</head><body class="tab-stage">
+<header>
+  <div class="brandmark">Tur Afiş Stüdyosu</div>
+  <div class="tools">
+    <button data-act="undo" title="Geri al (Ctrl+Z)">↶ Geri al</button>
+    <button data-act="redo" title="Yinele (Ctrl+Y)">↷ Yinele</button>
+    <span class="sep"></span>
+    <button data-act="png" class="primary">PNG kaydet</button>
+    <button data-act="jpg">JPG kaydet</button>
+    <button data-act="all">Tümünü dışa aktar</button>
+    <span class="sep"></span>
+    <button data-act="save">Projeyi dosyaya kaydet</button>
+    <button data-act="open">Proje aç</button>
+    <button data-act="reset" class="ghost">Varsayılana dön</button>
+  </div>
+</header>
+<main>
+  <aside id="side"></aside>
+  <section id="stage-wrap"><div id="stage"></div><div id="status"></div></section>
+  <aside id="form"></aside>
+</main>
+<nav id="mtabs">
+  <button data-tab="side">Afişler</button>
+  <button data-tab="stage" class="on">Önizleme</button>
+  <button data-tab="form">Düzenle</button>
+</nav>
+<script src="platform.js"></script>
+<script src="art.js"></script>
+<script src="layouts.js"></script>
+<script src="editor.js"></script>
+</body></html>

@@ -1,0 +1,15 @@
+{
+  "name": "Tur Afiş Stüdyosu",
+  "short_name": "Afiş Stüdyosu",
+  "description": "Tur afişlerini düzenleyip PNG/JPG olarak kaydedin.",
+  "lang": "tr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1e2227",
+  "theme_color": "#1e2227",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
