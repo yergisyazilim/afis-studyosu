@@ -165,6 +165,9 @@
     _render: render, // test için
   };
 
+  // web sürümünde masaüstü indirme bağlantısı
+  if (!isNative) addEventListener('DOMContentLoaded', () => { const a = document.getElementById('dl'); if (a) a.hidden = false; });
+
   // çevrimdışı çalışma (yalnızca https / localhost üzerinden açılınca)
   if (!isNative && 'serviceWorker' in navigator && /^https:|^http:\/\/localhost|^http:\/\/127\./.test(location.href)) {
     addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
