@@ -118,7 +118,9 @@ function renderPreview() {
 function fitStage() {
   const wrap = document.getElementById('stage-wrap'), st = document.getElementById('stage');
   const pad = wrap.clientWidth < 600 ? 16 : 40;
-  stageScale = Math.max(0.05, Math.min((wrap.clientWidth - pad) / 1080, (wrap.clientHeight - pad) / 1440));
+  const p = curPoster(), [W, H] = p ? L.sizeOf(p) : [1080, 1440];
+  st.style.width = W + 'px'; st.style.height = H + 'px';
+  stageScale = Math.max(0.05, Math.min((wrap.clientWidth - pad) / W, (wrap.clientHeight - pad) / H));
   st.style.transform = `translate(-50%,-50%) scale(${stageScale})`;
   drawSel();
 }
@@ -377,6 +379,8 @@ function posterForm(p) {
   const texts = [];
   for (const k of ['season', 'topTag', 'kicker', 'title1', 'title2']) if (has(k)) texts.push(text(L.FIELD_LABELS[k], p, k, { area: k === 'topTag', rows: 2 }));
   if (has('titleSize')) texts.push(range(L.FIELD_LABELS.titleSize, p, 'titleSize', 50, 260));
+  if (has('highlight')) texts.push(text(L.FIELD_LABELS.highlight, p, 'highlight'));
+  if (has('hlSize')) texts.push(range(L.FIELD_LABELS.hlSize, p, 'hlSize', 30, 160));
   if (has('subtitle')) texts.push(text(L.FIELD_LABELS.subtitle, p, 'subtitle', { area: true, rows: 2 }));
   if (has('leadPos')) texts.push(select(L.FIELD_LABELS.leadPos, p.leadPos || 'right', { right: 'Başlığın sağında', below: 'Başlığın altında' }, (v) => { p.leadPos = v; changed(); }));
   out.push(sec('Yazılar', texts));
@@ -506,11 +510,12 @@ function newBrand() {
 async function exportOne(format) {
   const p = curPoster(); if (!p) return;
   status('Görsel hazırlanıyor…');
-  const r = await window.api.exportOne({ html: L.renderPoster(p, state), name: `${brandOf(p).name} - ${p.name}`, format });
+  const [w, h] = L.sizeOf(p);
+  const r = await window.api.exportOne({ html: L.renderPoster(p, state), name: `${brandOf(p).name} - ${p.name}`, format, w, h });
   status(r ? 'Kaydedildi: ' + r : '');
 }
 async function exportAll(format) {
-  const items = state.posters.map((p) => ({ name: `${brandOf(p).name} - ${p.name}`, html: L.renderPoster(p, state) }));
+  const items = state.posters.map((p) => { const [w, h] = L.sizeOf(p); return { name: `${brandOf(p).name} - ${p.name}`, html: L.renderPoster(p, state), w, h }; });
   status('Afişler hazırlanıyor…');
   const r = await window.api.exportAll({ items, format });
   status(r ? `${items.length} afiş kaydedildi: ${r}` : '');
@@ -523,13 +528,13 @@ document.querySelector('header').addEventListener('click', async (e) => {
   if (act === 'png' || act === 'jpg') exportOne(act);
   if (act === 'all') exportAll(confirm('JPG olarak mı kaydedilsin?\n\nTamam = JPG, İptal = PNG') ? 'jpg' : 'png');
   if (act === 'save') { const r = await window.api.exportProject(state); if (r) status('Proje kaydedildi: ' + r); }
-  if (act === 'open') { const s = await window.api.importProject(); if (s?.brands && s?.posters) { state = s; sel = { type: 'poster', id: s.posters[0]?.id }; changed({ side: true, form: true }); } }
+  if (act === 'open') { const s = await window.api.importProject(); if (s?.brands && s?.posters) { state = L.migrate(s); sel = { type: 'poster', id: s.posters[0]?.id }; changed({ side: true, form: true }); } }
   if (act === 'reset' && confirm('Tüm değişiklikler silinip başlangıç şablonlarına dönülsün mü?')) { state = L.defaults(); sel = { type: 'poster', id: state.posters[0].id }; changed({ side: true, form: true }); }
 });
 
 /* ---------- başlat ---------- */
 (async () => {
-  state = (await window.api.loadState()) || L.defaults();
+  state = L.migrate((await window.api.loadState()) || L.defaults());
   sel = { type: 'poster', id: state.posters[0]?.id };
   initStage();
   renderSide(); renderForm();

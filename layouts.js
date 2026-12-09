@@ -7,7 +7,7 @@
     .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
     .replace(/\n/g, '<br>');
 
-  const COLOR_LABELS = { p: 'Ana renk', a: 'Vurgu (altın vb.)', s: 'İkincil vurgu', bg: 'Zemin', t: 'Yazı rengi', h: 'Öne çıkan / rozet' };
+  const COLOR_LABELS = { p: 'Ana renk', a: 'Vurgu (altın vb.)', s: 'İkincil vurgu', bg: 'Zemin', t: 'Yazı rengi', h: 'Öne çıkan / rozet', y: 'Kare afiş vurgu yazısı' };
   const FOCUS = { xMidYMax: 'Orta-alt', xMidYMid: 'Orta', xMinYMax: 'Sol-alt', xMaxYMax: 'Sağ-alt', xMidYMin: 'Orta-üst' };
   const FOCUS_CSS = { xMidYMax: 'center bottom', xMidYMid: 'center center', xMinYMax: 'left bottom', xMaxYMax: 'right bottom', xMidYMin: 'center top' };
 
@@ -16,6 +16,9 @@
     'rk-route':  { name: 'Krem — Kâse görsel + güzergâh', scenes: 1, items: 'Güzergâh durakları (her satıra bir, en fazla 7)', fields: ['topTag', 'kicker', 'title1', 'title2', 'titleSize', 'subtitle', 'seal', 'items', 'info', 'phone', 'web'] },
     'mh-arch':   { name: 'Koyu — Sivri kemer + desen', scenes: 1, items: 'Öne çıkan yerler (her satıra bir)', fields: ['kicker', 'title1', 'title2', 'titleSize', 'subtitle', 'seal', 'items', 'info', 'phone'] },
     'mh-hero':   { name: 'Koyu — Tam genişlik manşet', scenes: 1, items: 'Gezilecek yerler: her satıra "ŞEHİR | Yer adı"', fields: ['title1', 'title2', 'titleSize', 'seal', 'items', 'info', 'phone', 'web'] },
+    'sq-tek':    { name: 'Kare — tek görsel (1080×1080)', size: [1080, 1080], scenes: 1, fields: ['title1', 'title2', 'titleSize', 'highlight', 'hlSize', 'phone', 'web'] },
+    'sq-ikili':  { name: 'Kare — 2 görsel (1080×1080)', size: [1080, 1080], scenes: 2, fields: ['title1', 'title2', 'titleSize', 'highlight', 'hlSize', 'phone', 'web'] },
+    'sq-kolaj':  { name: 'Kare — 4\'lü kolaj (1080×1080)', size: [1080, 1080], scenes: 4, fields: ['title1', 'title2', 'titleSize', 'highlight', 'hlSize', 'phone', 'web'] },
     'ob-circles':{ name: 'Açık — Üç daire', scenes: 3, items: 'Özellikler (her satıra bir, 4 adet ideal)', fields: ['season', 'kicker', 'title1', 'title2', 'titleSize', 'subtitle', 'leadPos', 'seal', 'items', 'info', 'button', 'phone', 'web'] },
   };
 
@@ -23,6 +26,7 @@
     topTag: 'Üst bant yazısı', kicker: 'Üst başlık (küçük, aralıklı)', title1: 'Başlık', title2: 'Başlık 2. kısım',
     titleSize: 'Başlık boyutu (px)', subtitle: 'Alt yazı', season: 'Sezon etiketi', button: 'Buton yazısı',
     phone: 'Telefon', web: 'Web adresi', leadPos: 'Alt yazı konumu',
+    highlight: 'Büyük vurgu yazısı', hlSize: 'Vurgu yazısı boyutu (px)',
   };
 
   /* ---------------- varsayılan veriler ---------------- */
@@ -31,14 +35,73 @@
   const info3 = (mid, midV, cur = '₺') => [{ label: 'TARİH', value: '[[GG–GG Ay YYYY]]' }, { label: mid, value: midV }, { label: 'FİYAT', value: `[[${cur} _____]]` }];
   const PHONE = '[[0 (5__) ___ __ __]]';
 
+  /* ---- kare kolaj: turlar, fotoğraflar ve ayrıntı kırpımları ----
+     Her tur: fotoğraf (boyutuyla), ana görsel ve 3 ayrıntı için odak noktası (u,v: 0–1) ve yakınlık (z). */
+  const TOURS = {
+    umre: { name: 'Umre', title2: 'Umre Programı', hl: 'Mekke & Medine', hlSize: 78, photo: 'assets/foto/umre.webp', w: 700, h: 450,
+      main: [0.55, 0.55, 1], det: [[0.76, 0.58, 1.7], [0.42, 0.52, 1.9], [0.37, 0.42, 1.45]] },
+    kudus: { name: 'Kudüs', title2: 'Kudüs-ü Şerif Turu', hl: 'Mescid-i Aksâ', hlSize: 78, photo: 'assets/foto/kudus.webp', w: 640, h: 480,
+      main: [0.6, 0.5, 1], det: [[0.72, 0.42, 1.7], [0.1, 0.4, 1.8], [0.5, 0.86, 1.5]] },
+    kibris: { name: 'Kıbrıs', title2: 'Kıbrıs Kültür Turu', hl: 'Girne · Lefkoşa · Mağusa', hlSize: 58, photo: 'assets/foto/kibris.webp', w: 1500, h: 1000,
+      main: [0.45, 0.5, 1], det: [[0.33, 0.4, 2], [0.74, 0.5, 2.2], [0.3, 0.72, 2]] },
+    balkan: { name: 'Balkanlar', title2: 'Balkanlar Turu', hl: 'Bosna · Mostar', hlSize: 70, photo: 'assets/foto/balkanlar.jpg', w: 370, h: 370,
+      main: [0.5, 0.45, 1], det: [[0.5, 0.32, 1.35], [0.1, 0.25, 1.4], [0.5, 0.8, 1.3]] },
+    ozbek: { name: 'Özbekistan', title2: 'Özbekistan Turu', hl: 'Semerkant · Buhara', hlSize: 66, photo: 'assets/foto/ozbekistan.webp', w: 850, h: 480,
+      main: [0.5, 0.45, 1], det: [[0.5, 0.6, 1.7], [0.1, 0.5, 1.7], [0.86, 0.45, 1.7]] },
+  };
+  // kolaj kutuları (afiş px): ana görsel ve sağdaki 3 ayrıntı
+  const TILES = [[50, 390, 560, 480], [630, 390, 400, 152], [630, 554, 400, 152], [630, 718, 400, 152]];
+  // iki görselli düzen: yan yana iki eşit kutu (Kığılı örneği gibi)
+  const TILES2 = [[50, 396, 480, 440], [550, 396, 480, 440]];
+  // tek görselli düzen: geniş tek kutu
+  const TILES1 = [[50, 392, 980, 470]];
+  // odak noktasını kutunun ortasına getiren zoom/ox/oy. Görsel kutuya object-fit: cover ile oturur;
+  // kutunun dışında kalan kısım kırpıldığı için kaydırma kutu kenarını aşmayacak şekilde sınırlanır.
+  function focusScene(t, i, [u, v, z], tiles = TILES) {
+    const [, , TW, TH] = tiles[i], k = Math.max(TW / t.w, TH / t.h), RW = t.w * k, RH = t.h * k;
+    const lim = (x, max) => Math.max(-max, Math.min(max, x));
+    const ox = lim(-z * (u - 0.5) * RW, (z - 1) * TW / 2), oy = lim(-z * (v - 0.5) * RH, (z - 1) * TH / 2);
+    return { kind: 'photo', art: 'kaaba', palette: 'rk', focus: 'xMidYMid', photo: t.photo, zoom: z, ox: Math.round(ox / TW * 1000) / 10, oy: Math.round(oy / TH * 1000) / 10 };
+  }
+  const SQ_BRANDS = [
+    { id: 'kd', name: 'Kadem Turizm', logo: 'assets/kadem-logo.svg', logoWhite: false, colors: { p: '#2a1c0c', a: '#b8862b', s: '#e0b85a', bg: '#f7f2e8', t: '#1d1d1b', h: '#b8862b', y: '#ffd15a' } },
+    { id: 'kn', name: 'Katre Nur Turizm', logo: 'assets/katrenur-logo.svg', logoWhite: false, colors: { p: '#1f2326', a: '#8c7348', s: '#c9a96a', bg: '#f6f4ef', t: '#1d1d1b', h: '#8c7348', y: '#f3c74f' } },
+  ];
+  const Y_DEFAULT = { rk: '#f5c518', mh: '#f2c94c', ob: '#f2b400' };
+  // firma başına 4 tur
+  const SQ_PLAN = { rk: ['umre', 'kudus', 'kibris', 'balkan'], mh: ['umre', 'kudus', 'kibris', 'ozbek'], ob: ['umre', 'kudus', 'kibris', 'balkan'], kd: ['umre', 'kudus', 'kibris', 'ozbek'], kn: ['umre', 'kudus', 'kibris', 'balkan'] };
+  function squarePosters() {
+    const out = [];
+    for (const [bid, tours] of Object.entries(SQ_PLAN)) for (const key of tours) {
+      const t = TOURS[key];
+      out.push({ id: `q-${bid}-${key}`, brandId: bid, name: `Kare · ${t.name}`, layout: 'sq-tek', partner: true,
+        title1: 'Hüdâyim Mezunlarına Özel', title2: t.title2, titleSize: 66, highlight: '', hlSize: t.hlSize,
+        phone: '0552 672 34 34', web: 'www.hudayim.org.tr', seal: seal(), items: [], info: [],
+        // 1. görsel: turun fotoğrafı; 2. görsel: aynı fotoğraftan en belirgin yerin yakın planı
+        scenes: [focusScene(t, 0, t.main, TILES1)] });
+    }
+    return out;
+  }
+  // eski kayıtları yeni sürüme taşır (yeni firmalar, kare afişler, yeni OBA logosu)
+  function migrate(st) {
+    if ((st.version || 1) >= 2) return st;
+    for (const b of st.brands) if (Y_DEFAULT[b.id] && !b.colors.y) b.colors.y = Y_DEFAULT[b.id];
+    const ob = st.brands.find((b) => b.id === 'ob'); if (ob && ob.logo === 'assets/oba-logo-kirpik.svg') ob.logo = 'assets/oba-logo-yeni.svg';
+    for (const b of SQ_BRANDS) if (!st.brands.some((x) => x.id === b.id)) st.brands.push(JSON.parse(JSON.stringify(b)));
+    for (const p of squarePosters()) if (!st.posters.some((x) => x.id === p.id) && st.brands.some((b) => b.id === p.brandId)) st.posters.push(p);
+    st.version = 2;
+    return st;
+  }
+
   function defaults() {
     return {
-      version: 1,
+      version: 2,
       partner: { name: 'HÜDÂYİM', sub: 'HÜDÂYİ MEZUNLAR DERNEĞİ', icon: 'assets/hudayim-icon.svg' },
       brands: [
-        { id: 'rk', name: 'RK Turizm', logo: 'assets/rk-logo.svg', logoWhite: true, colors: { p: '#0f4f4b', a: '#b8935a', s: '#d8b87e', bg: '#f6f1e6', t: '#1d1d1b', h: '#0f4f4b' } },
-        { id: 'mh', name: 'Mihmandar Tour', logo: 'assets/mihmandar-logo.png', logoWhite: false, colors: { p: '#143a1f', a: '#c9a24f', s: '#e2bf6a', bg: '#143a1f', t: '#f6ecd2', h: '#245c33' } },
-        { id: 'ob', name: 'OBA', logo: 'assets/oba-logo-kirpik.svg', logoWhite: false, colors: { p: '#0d4f6b', a: '#17a9b8', s: '#3d6b7d', bg: '#f7fbfc', t: '#0d4f6b', h: '#f2b400' } },
+        { id: 'rk', name: 'RK Turizm', logo: 'assets/rk-logo.svg', logoWhite: true, colors: { p: '#0f4f4b', a: '#b8935a', s: '#d8b87e', bg: '#f6f1e6', t: '#1d1d1b', h: '#0f4f4b', y: '#f5c518' } },
+        { id: 'mh', name: 'Mihmandar Tour', logo: 'assets/mihmandar-logo.png', logoWhite: false, colors: { p: '#143a1f', a: '#c9a24f', s: '#e2bf6a', bg: '#143a1f', t: '#f6ecd2', h: '#245c33', y: '#f2c94c' } },
+        { id: 'ob', name: 'OBA', logo: 'assets/oba-logo-yeni.svg', logoWhite: false, colors: { p: '#0d4f6b', a: '#17a9b8', s: '#3d6b7d', bg: '#f7fbfc', t: '#0d4f6b', h: '#f2b400', y: '#f2b400' } },
+        ...SQ_BRANDS.map((b) => JSON.parse(JSON.stringify(b))),
       ],
       posters: [
         { id: 'p1', brandId: 'rk', name: 'Umre', layout: 'rk-arch', partner: true, topTag: 'UMRE\nORGANİZASYONU', kicker: 'RESUL KEPİL REHBERLİĞİNDE', title1: 'Umre', title2: 'Programı', titleSize: 150, subtitle: '', seal: seal(), items: ['Ekonomik', 'Gümüş', 'Altın'], info: info3('KONAKLAMA', 'Mekke · Medine'), phone: PHONE, web: 'rkturizm.com', scenes: [sc('kaaba', 'rk')] },
@@ -50,6 +113,7 @@
         { id: 'p7', brandId: 'ob', name: 'Umre', layout: 'ob-circles', partner: true, season: 'SEZON [[____]]', kicker: 'MANEVİ REHBERİNİZ', title1: 'UMRE', title2: 'Programı', titleSize: 200, subtitle: 'Uygun fiyat, güvenilir organizasyon.', leadPos: 'right', seal: seal(), items: ['Rehber eşliğinde ziyaretler', 'Uçak + transfer dahil', 'Mekke & Medine konaklama', 'Vize işlemleri'], info: info3('PROGRAM', '[[Ekonomik / Konfor]]', '$'), button: 'Rezervasyon', phone: PHONE, web: '[[www.________.com]]', scenes: [sc('kaaba', 'oba', 'xMinYMax'), sc('kaaba', 'oba'), sc('medina', 'oba')] },
         { id: 'p8', brandId: 'ob', name: 'Hac', layout: 'ob-circles', partner: true, season: 'SEZON [[____]]', kicker: 'PLANLI DÖNEMLER', title1: 'HAC', title2: 'Programı', titleSize: 200, subtitle: 'Kategori bazlı programlarla ömürlük ibadete hazırlık.', leadPos: 'right', seal: seal(), items: ['Hac öncesi eğitim seminerleri', 'Arafat & Mina çadırları', 'Tecrübeli din görevlisi', 'Mekke & Medine konaklama'], info: info3('KATEGORİ', '[[A / B / C]]', '$'), button: 'Rezervasyon', phone: PHONE, web: '[[www.________.com]]', scenes: [sc('kaaba', 'oba', 'xMinYMax'), sc('arafat', 'oba'), sc('medina', 'oba')] },
         { id: 'p9', brandId: 'ob', name: 'Yurt Dışı Kültür Turu', layout: 'ob-circles', partner: true, season: 'SEZON [[____]]', kicker: 'SEÇİLİ KÜLTÜR ROTALARI', title1: 'YURT DIŞI', title2: 'Kültür Turu', titleSize: 128, subtitle: 'Tarih, medeniyet ve manevi mirasın izinde grup programları.', leadPos: 'below', seal: seal(), items: ['Profesyonel rehberlik', 'Uçak + otel + transfer', 'Tarihi ve manevi mekânlar', 'Küçük, seçkin gruplar'], info: info3('ROTA', '[[Ülke / Şehirler]]', '$'), button: 'Rezervasyon', phone: PHONE, web: '[[www.________.com]]', scenes: [sc('cyprus', 'oba', 'xMinYMax'), sc('culture', 'oba'), sc('aqsa', 'oba')] },
+        ...squarePosters(),
       ],
     };
   }
@@ -116,6 +180,19 @@
         ${infoHtml(p, 'left:80px;right:80px;top:1100px')}
         <div class="abs foot" style="justify-content:center">${partnerHtml(p, st)}<div class="c" style="text-align:center"><small>BİLGİ &amp; KAYIT</small>${fmt(p.phone)}${p.web ? `<small style="margin-top:6px">${fmt(p.web)}</small>` : ''}</div></div>`;
     },
+    'sq-tek'(p, b, st) { return RENDER.sqBase(p, b, st, TILES1, true); },
+    'sq-ikili'(p, b, st) { return RENDER.sqBase(p, b, st, TILES2, true); },
+    'sq-kolaj'(p, b, st) { return RENDER.sqBase(p, b, st, TILES, false); },
+    sqBase(p, b, st, tiles, logoEach) {
+      const mini = (x, y, w, h) => `<div class="abs sq-mini" style="left:${x + w - 150}px;top:${y + h - 66}px"><img src="${b.logo}"></div>`;
+      const tile = (i) => { const [x, y, w, h] = tiles[i]; return `<div class="abs tile" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${sceneBox(p, i)}</div>${logoEach || i === 0 ? mini(x, y, w, h) : ''}`; };
+      const hud = p.partner && st.partner ? `<div class="abs sq-hud"><img src="${st.partner.logoWhite || 'assets/hudayim-beyaz.svg'}"></div>` : '';
+      return `<div class="abs sq-top"></div><div class="abs sq-bottom"></div>
+        <div class="abs sq-logo"><img src="${b.logo}"></div>
+        <div class="abs sq-title"><h1 style="font-size:${p.titleSize}px">${fmt(p.title1)}${p.title2 ? `<br>${fmt(p.title2)}` : ''}</h1>${p.highlight ? `<div class="hl" style="font-size:${p.hlSize || 72}px">${fmt(p.highlight)}</div>` : ''}</div>
+        ${tiles.map((_, i) => tile(i)).join('')}
+        ${p.web ? `<div class="abs sq-web">${fmt(p.web)}</div>` : ''}${hud}${p.phone ? `<div class="abs sq-phone">${fmt(p.phone)}</div>` : ''}`;
+    },
     'ob-circles'(p, b, st) {
       const below = p.leadPos === 'below';
       return `<div class="abs ring" style="left:600px;top:-300px;width:760px;height:760px;background:var(--p);opacity:.06"></div>
@@ -135,7 +212,8 @@
     },
   };
 
-  const FAMILY = { 'rk-arch': 'L-rk', 'rk-route': 'L-rk', 'mh-arch': 'L-mh', 'mh-hero': 'L-mh', 'ob-circles': 'L-ob' };
+  const FAMILY = { 'rk-arch': 'L-rk', 'rk-route': 'L-rk', 'mh-arch': 'L-mh', 'mh-hero': 'L-mh', 'ob-circles': 'L-ob', 'sq-kolaj': 'L-sq', 'sq-ikili': 'L-sq', 'sq-tek': 'L-sq' };
+  const sizeOf = (p) => (LAYOUTS[p.layout] && LAYOUTS[p.layout].size) || [1080, 1440];
 
   /* ---------------- taşınabilir öğeler ----------------
      Her öğe bir anahtar (data-el) alır; afişin "tf" alanında o anahtara ait
@@ -146,7 +224,7 @@
     seal: 'Rozet', sticker: 'Rozet', chips: 'Etiketler', info: 'Bilgi kutuları', foot: 'Alt bilgi (tümü)', c: 'İletişim',
     btn: 'Buton', hud: 'Ortak logo plaketi', route: 'Güzergâh', frame: 'Çerçeve', logo: 'Logo', list: 'Liste',
     fade: 'Geçiş gölgesi', places: 'Gezilecek yerler', ring: 'Süs dairesi', 'logo-box': 'Logo', pill: 'Sezon etiketi',
-    lead: 'Alt yazı', checks: 'Özellikler', pattern: 'Desen', title: 'Başlık', svg: 'Süs çizgisi',
+    lead: 'Alt yazı', checks: 'Özellikler', 'sq-top': 'Üst zemin', 'sq-bottom': 'Alt zemin', 'sq-logo': 'Firma logosu', 'sq-title': 'Başlık', tile: 'Kolaj görseli', 'sq-mini': 'Görseldeki firma logosu', 'sq-web': 'Web adresi', 'sq-hud': 'Hüdâyim logosu', 'sq-phone': 'Telefon', pattern: 'Desen', title: 'Başlık', svg: 'Süs çizgisi',
   };
   const TAG_SEL = ':scope > *, .hud, .foot > .c, .foot > .btn, .top > img, .top > .tag';
   const FONTS = { Outfit: 'Outfit', Poppins: 'Poppins', Montserrat: 'Montserrat', 'Playfair Display': 'Playfair Display', 'Cormorant Garamond': 'Cormorant Garamond', 'Great Vibes': 'Great Vibes (el yazısı)' };
@@ -174,7 +252,8 @@
     const need = LAYOUTS[p.layout].scenes;
     while (p.scenes.length < need) p.scenes.push({ ...p.scenes[p.scenes.length - 1] });
     const tpl = document.createElement('template');
-    tpl.innerHTML = `<div class="poster ${FAMILY[p.layout]}" style="${vars}">${RENDER[p.layout](p, b, state)}</div>`;
+    const [W, H] = sizeOf(p);
+    tpl.innerHTML = `<div class="poster ${FAMILY[p.layout]}" style="${vars};width:${W}px;height:${H}px">${RENDER[p.layout](p, b, state)}</div>`;
     const root = tpl.content.firstElementChild, counts = {}, list = [];
     for (const el of root.querySelectorAll(TAG_SEL)) {
       const cls = [...el.classList].find(k => k !== 'abs' && k !== 'white-logo');
@@ -195,5 +274,5 @@
   }
   const renderPoster = (p, state) => renderPosterEl(p, state).outerHTML;
 
-  window.TurLayouts = { LAYOUTS, FIELD_LABELS, COLOR_LABELS, FOCUS, FONTS, defaults, renderPoster, renderPosterEl, applyTf };
+  window.TurLayouts = { LAYOUTS, FIELD_LABELS, COLOR_LABELS, FOCUS, FONTS, defaults, migrate, sizeOf, renderPoster, renderPosterEl, applyTf };
 })();
